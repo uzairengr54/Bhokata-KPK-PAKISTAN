@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>BhoKata — Peshawar Rooftop Kite Battle</title>
+  <meta name="description" content="Real-time 3D kite battle on the rooftops of Peshawar, Pakistan." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="glare"></div>
+  <div id="vignette"></div>
+  <div id="tags"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="matchinfo" class="panel">
+      <div class="mi-title"><span class="trophy">🏆</span> QUICK BATTLE · PESHAWAR</div>
+      <div class="mi-sub" id="spotName">Qissa Khwani Bazaar</div>
+      <div class="mi-sub dim" id="aliveCount">👥 6 / 6</div>
+    </div>
+
+    <canvas id="radar" width="320" height="320"></canvas>
+
+    <div id="side-btns">
+      <button id="btnPhoto" title="Screenshot (P)">📷</button>
+      <button id="btnChat" title="Quick chat (1–5)">💬</button>
+    </div>
+    <div id="chat" class="panel">
+      <button data-msg="Bo Kata! ✂">Bo Kata! ✂</button>
+      <button data-msg="Aja pecha lada! 🪢">Aja pecha lada! 🪢</button>
+      <button data-msg="Wah! Kya dor hai">Wah! Kya dor hai</button>
+      <button data-msg="Dheel de, dheel!">Dheel de, dheel!</button>
+      <button data-msg="GG 🤝">GG 🤝</button>
+    </div>
+    <div id="feed"></div>
+
+    <div id="scorebar">
+      <div class="sb-blue" id="sbYou">0</div>
+      <div class="sb-mid"><div id="sbTime">0:00</div></div>
+      <div class="sb-red" id="sbRival">0</div>
+      <div class="sb-sub">First to <span id="sbTarget">8</span> cuts</div>
+    </div>
+    <button id="btnPause">❚❚</button>
+
+    <div id="board" class="panel"></div>
+
+    <div id="stats" class="panel">
+      <div><i>▲</i><small>Altitude</small><b id="stAlt">0 m</b></div>
+      <div><i>≋</i><small>Wind</small><b id="stWind">0 km/h</b></div>
+      <div><i>☀</i><small>Sunny</small><b>18°C</b></div>
+      <div><i>⌇</i><small>Line out</small><b id="stLine">0 m</b></div>
+    </div>
+
+    <div id="bottomBar">
+      <span class="bb-label">TIP</span>
+      <span id="tip">Aim with mouse · hold KHENCH to saw rival lines</span>
+      <button id="btnMute">🔊 Sound</button>
+    </div>
+
+    <div id="cutbar" class="hidden"><div class="cb-label">LINES CROSSED — SAWING!</div><div class="cb-track"><div id="cbYou"></div><div id="cbRival"></div></div></div>
+
+    <button id="btnDheel" class="roundbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><b>DHEEL</b><small>LET OUT</small></button>
+    <button id="btnKhench" class="roundbtn big"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 11l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>KHENCH</b><small>PULL</small></button>
+
+    <div id="loc" class="panel"><div class="thumb"></div><div><b>Peshawar</b><small id="locCoords">34.0083° N, 71.5733° E</small></div></div>
+
+    <div id="banner"><div class="b-big"></div><div class="b-small"></div></div>
+  </div>
+
+  <!-- Start / spot picker -->
+  <div id="menu" class="overlay">
+    <div class="menu-card">
+      <div class="logo">BhoKata<span>پشاور</span></div>
+      <p class="tagline">Rooftop kite battle · <b>Peshawar, Pakistan</b></p>
+      <h3>Choose your rooftop</h3>
+      <div id="spots"></div>
+      <button id="btnPlay" class="primary">▶ PLAY</button>
+      <div class="help">
+        <div><kbd>Mouse</kbd> aim the kite (and look around)</div>
+        <div><kbd>W</kbd> / <kbd>Space</kbd> <b>Khench</b> — pull &amp; saw</div>
+        <div><kbd>S</kbd> / <kbd>Shift</kbd> <b>Dheel</b> — let line out</div>
+        <div><kbd>A</kbd><kbd>D</kbd> turn · <kbd>1</kbd>–<kbd>5</kbd> chat · <kbd>P</kbd> photo · <kbd>Esc</kbd> pause</div>
+        <div class="dim">Touch: drag to aim, use the on-screen buttons.</div>
+      </div>
+      <div class="credit">Landmark layout is an artistic approximation of Peshawar's old city.</div>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="menu-card small">
+      <h2>Paused</h2>
+      <button id="btnResume" class="primary">Resume</button>
+      <button id="btnMenu">Change rooftop</button>
+    </div>
+  </div>
+
+  <div id="end" class="overlay hidden">
+    <div class="menu-card small">
+      <h2 id="endTitle">Match over</h2>
+      <div id="endList"></div>
+      <button id="btnAgain" class="primary">Play again</button>
+      <button id="btnMenu2">Change rooftop</button>
+    </div>
+  </div>
+
+  <div id="loading"><div class="spin"></div><div>Climbing onto the roof…</div></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
